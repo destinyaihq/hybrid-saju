@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>하이브리드 사주 AI 심층 풀이 | 2단계 상담 전용</title>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --gold: #9a6b16;
+      --gold-dark: #7a530e;
+      --gold-soft: #fffbeb;
+      --jade: #059669;
+      --jade-dark: #047857;
+      --jade-soft: #ecfdf5;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --blue: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 17px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      letter-spacing: -0.015em;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: "Noto Serif KR", "Batang", Georgia, serif;
+      letter-spacing: -0.025em;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    #toastBanner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      max-width: 460px;
+      width: 92%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-bottom: 1.5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1.5px solid rgba(154, 107, 22, 0.35);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #020617;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      margin-bottom: 22px;
+    }
+
+    .card-gold {
+      border: 2px solid rgba(154, 107, 22, 0.55);
+      background: #fffdf7;
+    }
+
+    .card-jade {
+      border: 2px solid rgba(5, 150, 105, 0.55);
+      background: #f6fefb;
+    }
+
+    .card-error {
+      border: 1.5px solid #fda4af;
+      background: var(--rose-soft);
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Grid */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-date-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-date-row { grid-template-columns: 4fr 8fr; }
+      .grid-3-cards { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-bottom: 7px;
+    }
+
+    .field-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: #020617;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="date"].date-mini {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      background: var(--bg-soft);
+      border-color: var(--border);
+    }
+
+    select.select-mini {
+      width: auto;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      background: var(--bg-muted);
+      border-color: var(--border);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(154, 107, 22, 0.14);
+    }
+
+    input.text-center { text-align: center; }
+
+    textarea {
+      resize: vertical;
+      min-height: 86px;
+      line-height: 1.6;
+    }
+
+    /* Custom Radio Buttons */
+    .radio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radio-label {
+      position: relative;
+      cursor: pointer;
+      display: block;
+    }
+
+    .radio-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .radio-box {
+      padding: 11px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-sub);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .radio-input:checked + .radio-box.theme-gold {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+    }
+
+    .radio-input:checked + .radio-box.theme-jade {
+      border-color: var(--jade);
+      background: var(--jade-soft);
+      color: var(--jade-dark);
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-full {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 0.96rem;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(122, 83, 14, 0.25);
+    }
+
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .btn-jade {
+      background: linear-gradient(135deg, var(--jade), var(--jade-dark));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.24);
+    }
+
+    .btn-jade:hover { filter: brightness(1.06); }
+
+    .btn-outline {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      background: var(--bg-muted);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover { background: #e2e8f0; }
+
+    .btn-rose {
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      background: var(--rose);
+      color: #ffffff;
+    }
+
+    /* Badges & Summary */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .badge-gold {
+      background: var(--gold-soft);
+      border-color: rgba(154, 107, 22, 0.4);
+      color: var(--gold-dark);
+    }
+
+    .badge-jade {
+      background: var(--jade-soft);
+      border-color: rgba(5, 150, 105, 0.35);
+      color: var(--jade-dark);
+    }
+
+    .stat-box {
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+
+    .stat-box.gold { background: var(--gold-soft); border-color: rgba(154, 107, 22, 0.4); }
+    .stat-box.jade { background: var(--jade-soft); border-color: rgba(5, 150, 105, 0.4); }
+
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
+
+    /* Four Pillars Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pillar-col {
+      padding: 8px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pillar-col.highlight {
+      border: 2px solid var(--gold);
+      background: #fffdf5;
+    }
+
+    .pillar-name { font-size: 0.78rem; font-weight: 700; color: var(--text-main); }
+    .pillar-sub { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 6px; }
+    .pillar-tg { font-size: 0.72rem; font-weight: 700; color: var(--gold-dark); margin: 3px 0; }
+    .pillar-tg.sub { color: var(--text-sub); }
+
+    .glyph-box {
+      width: 100%;
+      padding: 11px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .glyph-hanja { font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+    .glyph-ko { font-size: 0.72rem; font-weight: 600; margin-top: 4px; }
+
+    /* Five Elements Palette */
+    .el-wood { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #059669; color: #064e3b; }
+    .el-fire { background: linear-gradient(135deg, #fff1f2, #ffe4e6); border-color: #e11d48; color: #881337; }
+    .el-earth { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #b45309; color: #78350f; }
+    .el-metal { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-color: #64748b; color: #0f172a; }
+    .el-water { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #2563eb; color: #1e3a8a; }
+    .el-none  { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
+
+    .interactions-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Five Elements Chart */
+    .elements-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .elements-layout { flex-direction: row; }
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .bars-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Daeun Strip */
+    .daeun-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .daeun-item {
+      flex: 0 0 116px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .daeun-item.current {
+      border: 2px solid var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .mini-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .mini-pill.gold { background: var(--gold); }
+    .mini-pill.jade { background: var(--jade); }
+
+    .seun-grid {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .seun-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* AI Section */
+    .step-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .ai-body {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
+    .tip-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .tip-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Loading Skeleton */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(5, 150, 105, 0.25);
+      border-top-color: var(--jade);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .skeleton-bar {
+      height: 14px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      margin-top: 10px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    footer {
+      max-width: 980px;
+      margin: 24px auto 0;
+      padding: 20px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="hidden">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">☯</div>
+        <div>
+          <h1 class="brand-title font-serif">하이브리드 사주 AI 심층 풀이</h1>
+          <p class="brand-sub">1단계 확정 데이터 기반 Gemini AI 맞춤 고민 상담</p>
+        </div>
+      </div>
+      <button type="button" id="hdrBackBtn" onclick="location.href='../stage1/'" class="btn btn-outline">← 1단계 만세력으로</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================================================================== -->
+    <!-- 전달 데이터 없음 / 손상 안내 카드 -->
+    <!-- ===================================================================== -->
+    <section id="missingDataBox" class="card card-error hidden" style="text-align:center; padding:36px 24px;">
+      <h2 class="font-serif" style="color:var(--rose); font-size:1.3rem; font-weight:700; margin-bottom:10px;">
+        ⚠ 전달된 사주 확정 데이터가 없습니다
+      </h2>
+      <p style="font-size:0.9rem; color:#881337; margin-bottom:20px;">
+        전달된 사주 확정 데이터가 없습니다. 1단계 만세력 앱에서 먼저 사주를 산출해 주세요.
+      </p>
+      <button type="button" onclick="location.href='../stage1/'" class="btn btn-gold" style="padding:13px 24px; font-size:0.92rem;">
+        ← 1단계 만세력 앱으로 이동하기
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 전달 데이터 확인용 읽기 전용 요약 카드 -->
+    <!-- ===================================================================== -->
+    <section id="lockedSummaryCard" class="card hidden">
+      <div class="badge-row">
+        <div class="badge-group">
+          <span id="sumProfileBadge" class="badge badge-gold"></span>
+          <span id="sumBirthBadge" class="badge"></span>
+          <span id="sumTimeBadge" class="badge badge-jade"></span>
+        </div>
+        <span class="badge badge-jade">🔒 확정 데이터 (읽기 전용)</span>
+      </div>
+
+      <div class="grid-3-cards">
+        <div class="stat-box">
+          <div class="stat-label">일간 강약 (비겁+인성 비율)</div>
+          <div id="sumStrength" class="stat-value font-serif"></div>
+        </div>
+        <div class="stat-box gold">
+          <div class="stat-label" style="color:var(--gold-dark);">용신 (핵심 보완 오행)</div>
+          <div id="sumYongsin" class="stat-value font-serif" style="color:var(--gold-dark);"></div>
+        </div>
+        <div class="stat-box jade">
+          <div class="stat-label" style="color:var(--jade-dark);">희신 (보조 조력 오행)</div>
+          <div id="sumHuisin" class="stat-value font-serif" style="color:var(--jade-dark);"></div>
+        </div>
+      </div>
+
+      <div id="sumPillarsGrid" class="pillars-grid" style="margin-top:16px;"></div>
+
+      <div id="sumDaeunBox" class="stat-box gold" style="margin-top:14px;"></div>
+
+      <div id="sumSeunGrid" class="seun-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2단계: 고민/질문 입력 카드 -->
+    <!-- ===================================================================== -->
+    <div id="aiQuestionSection" class="card card-gold hidden">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+        <span class="step-pill">2단계</span>
+        <h3 class="font-serif" style="font-size:1.12rem; font-weight:700;">AI 심층 풀이 및 맞춤 고민 상담</h3>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-sub); margin-bottom:14px;">
+        위에서 확정된 사주 원국·용신·대운 데이터를 그대로 Gemini AI에 전달합니다. 현재 가장 궁금한 고민을 적어 주시면 원국과 운의 흐름을 근거로 우선 답변해 드립니다. (비워 두셔도 전체 심층 풀이가 진행됩니다.)
+      </p>
+
+      <label for="userQuestionInput" class="field-label">현재 가장 궁금한 고민 또는 질문 (선택)</label>
+      <textarea id="userQuestionInput" placeholder="예: 올해 하반기에 이직이나 이사를 고려 중인데 시기가 괜찮을까요? / 앞으로 재물 관리와 건강에서 주의할 점을 알고 싶습니다."></textarea>
+
+      <button type="button" id="btnStartAi" onclick="requestAiDeepReading()" class="btn btn-jade btn-full" style="margin-top:14px;">
+        ✨ AI 심층 풀이 시작하기
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 하단: 2단계 AI 심층 풀이 결과 -->
+    <!-- ===================================================================== -->
+    <section id="aiResultSection" class="hidden">
+      <!-- 로딩 -->
+      <div id="aiLoadingBox" class="card hidden">
+        <div style="display:flex; align-items:center; gap:10px; color:var(--jade-dark); font-weight:700; font-size:0.9rem;">
+          <span class="spinner"></span>
+          <span>확정된 만세력 데이터와 질문을 바탕으로 Gemini AI가 심층 풀이를 작성하고 있습니다...</span>
+        </div>
+        <div class="skeleton-bar" style="width:72%;"></div>
+        <div class="skeleton-bar" style="width:100%;"></div>
+        <div class="skeleton-bar" style="width:86%;"></div>
+      </div>
+
+      <!-- 오류 -->
+      <div id="aiErrorBox" class="card card-error hidden">
+        <h4 style="color:var(--rose); font-weight:700; margin-bottom:6px;">⚠ 2단계 AI 심층 풀이를 불러오지 못했습니다</h4>
+        <p id="aiErrorMessage" style="font-size:0.86rem; color:#881337; margin-bottom:12px;"></p>
+        <button type="button" onclick="requestAiDeepReading()" class="btn btn-rose">↻ 다시 시도하기</button>
+      </div>
+
+      <!-- 결과 카드 -->
+      <div id="aiCardsContainer" class="hidden">
+        <div class="card card-jade">
+          <h4 class="section-title" style="color:var(--jade-dark);">💬 맞춤 고민 답변 및 현재 핵심 조언</h4>
+          <p id="aiQuestionAnswer" class="ai-body"></p>
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(5, 150, 105, 0.25); text-align:right;">
+            <button type="button" onclick="resetAiQuestion()" class="btn btn-outline">↺ 다른 고민 새로 질문하기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    하이브리드 사주 AI 심층 풀이 — 1단계에서 확정된 사주 데이터를 수정 없이 그대로 기준 삼아 상담을 제공합니다.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 0. 프록시 URL 및 데이터 수신용 localStorage 키 설정
+    // =========================================================================
+    const GAS_PROXY_URL = 'https://script.google.com/macros/s/AKfycbzjleqfJCV4sqITonPdspEy3UtbvJ683KgfOrsmK7BfQ-qtYn7NPltyO6BO1zGyXbA/exec';
+    const HANDOFF_STORAGE_KEY = 'LOCKED_SAJU_DATA_V1';
+
+    let lockedChartData = null;
+
+    // =========================================================================
+    // 1. 확정 데이터 읽기 전용 고정 및 요약 카드 렌더링 (재계산·수정 없음)
+    // =========================================================================
+    function deepFreeze(obj) {
+      if (obj === null || typeof obj !== 'object') return obj;
+      if (Object.isFrozen(obj)) return obj;
+      Object.freeze(obj);
+      Object.keys(obj).forEach(key => {
+        deepFreeze(obj[key]);
+      });
+      return obj;
+    }
+
+    function isValidLockedChartData(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      const requiredKeys = [
+        'profile',
+        'pillars',
+        'fiveElementsPct',
+        'strengthAndYongsin',
+        'interactions',
+        'currentDaeun',
+        'seun'
+      ];
+      return requiredKeys.every(
+        key => Object.prototype.hasOwnProperty.call(data, key) &&
+          data[key] !== null &&
+          typeof data[key] === 'object' &&
+          !Array.isArray(data[key])
+      );
+    }
+
+    function escapeHtml(val) {
+      return String(val === undefined || val === null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getElColorClass(el) {
+      return { Wood: 'el-wood', Fire: 'el-fire', Earth: 'el-earth', Metal: 'el-metal', Water: 'el-water' }[el] || 'el-none';
+    }
+
+    function showMissingDataState() {
+      document.getElementById('lockedSummaryCard').classList.add('hidden');
+      document.getElementById('aiQuestionSection').classList.add('hidden');
+      document.getElementById('aiResultSection').classList.add('hidden');
+      document.getElementById('missingDataBox').classList.remove('hidden');
+    }
+
+    function renderLockedSummary(data) {
+      const profile = data.profile || {};
+      const strength = data.strengthAndYongsin || {};
+      const pillars = data.pillars || {};
+      const daeun = data.currentDaeun || {};
+      const seun = data.seun || {};
+
+      const ageSuffix = (profile.currentAge !== undefined && profile.currentAge !== null)
+        ? ` · 만 ${profile.currentAge}세`
+        : '';
+      document.getElementById('sumProfileBadge').textContent =
+        `${profile.name || '의뢰인'} · ${profile.gender || '-'}${ageSuffix}`;
+      document.getElementById('sumBirthBadge').textContent =
+        `양력 ${profile.solarBirth || '-'}`;
+      document.getElementById('sumTimeBadge').textContent =
+        profile.timeInfo || '-';
+
+      document.getElementById('sumStrength').textContent =
+        `${strength.strength || '-'}${strength.selfRatioPct !== undefined ? ` (${strength.selfRatioPct}%)` : ''}`;
+      document.getElementById('sumYongsin').textContent = strength.yongsin || '-';
+      document.getElementById('sumHuisin').textContent = strength.huisin || '-';
+
+      const cols = [
+        { key: 'hour', label: '시주' },
+        { key: 'day', label: '일주', highlight: true },
+        { key: 'month', label: '월주' },
+        { key: 'year', label: '연주' }
+      ];
+
+      document.getElementById('sumPillarsGrid').innerHTML = cols.map(c => {
+        const p = pillars[c.key] || {};
+        const boxClass = getElColorClass(p.ganEl || p.jiEl);
+        return `
+          <div class="pillar-col ${c.highlight ? 'highlight' : ''}">
+            <span class="pillar-name">${c.label}</span>
+            <div class="glyph-box ${boxClass}" style="margin-top:4px; margin-bottom:0; padding:9px 4px;">
+              <div class="glyph-hanja font-serif" style="font-size:1.2rem;">${escapeHtml(p.ganHanja || '?')}${escapeHtml(p.jiHanja || '?')}</div>
+              <div class="glyph-ko">${escapeHtml(p.ganKo || '-')} · ${escapeHtml(p.jiKo || '-')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const daeunBadge = daeun.isYongsin
+        ? '<span class="mini-pill gold" style="margin-left:6px; vertical-align:middle;">용신운</span>'
+        : daeun.isHuisin
+          ? '<span class="mini-pill jade" style="margin-left:6px; vertical-align:middle;">희신운</span>'
+          : '';
+      document.getElementById('sumDaeunBox').innerHTML = `
+        <div class="stat-label" style="color:var(--gold-dark);">현재 대운 (확정 구간)</div>
+        <div style="margin-top:4px; font-size:0.94rem; font-weight:700; color:var(--text-main);">
+          ${escapeHtml(daeun.ageRange || '-')} · ${escapeHtml(daeun.ganji || '-')}${daeunBadge}
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">십신: ${escapeHtml(daeun.tenGods || '-')}</div>
+      `;
+
+      const s1 = seun.thisYear || {};
+      const s2 = seun.nextYear || {};
+      document.getElementById('sumSeunGrid').innerHTML = `
+        <div class="stat-box">
+          <div style="font-weight:700; color:var(--gold-dark); font-size:0.84rem;">올해 세운 (${escapeHtml(s1.ganji || '-')})</div>
+          <div style="font-size:0.8rem; color:var(--text-sub); margin-top:3px;">${escapeHtml(s1.stemEl || '-')}·${escapeHtml(s1.branchEl || '-')} / 십신: ${escapeHtml(s1.stemTenGod || '-')}·${escapeHtml(s1.branchTenGod || '-')}</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-weight:700; color:var(--jade-dark); font-size:0.84rem;">내년 세운 (${escapeHtml(s2.ganji || '-')})</div>
+          <div style="font-size:0.8rem; color:var(--text-sub); margin-top:3px;">${escapeHtml(s2.stemEl || '-')}·${escapeHtml(s2.branchEl || '-')} / 십신: ${escapeHtml(s2.stemTenGod || '-')}·${escapeHtml(s2.branchTenGod || '-')}</div>
+        </div>
+      `;
+    }
+
+    function loadLockedChartData() {
+      try {
+        const raw = localStorage.getItem(HANDOFF_STORAGE_KEY);
+        if (!raw) {
+          showMissingDataState();
+          return;
+        }
+        const parsedData = JSON.parse(raw);
+        if (!isValidLockedChartData(parsedData)) {
+          showMissingDataState();
+          return;
+        }
+        lockedChartData = deepFreeze(parsedData);
+        renderLockedSummary(lockedChartData);
+        document.getElementById('missingDataBox').classList.add('hidden');
+        document.getElementById('lockedSummaryCard').classList.remove('hidden');
+        document.getElementById('aiQuestionSection').classList.remove('hidden');
+      } catch (err) {
+        console.error('전달 데이터 수신 오류:', err);
+        showMissingDataState();
+      }
+    }
+
+    // =========================================================================
+    // 2. 2단계 Gemini API 프록시 호출 (동일 입력 캐싱 + 상세 오류 표시)
+    // =========================================================================
+    function getAiCacheKey(signature) {
+      let h1 = 2166136261;
+      let h2 = 5381;
+      for (let i = 0; i < signature.length; i++) {
+        const ch = signature.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 16777619);
+        h2 = ((h2 << 5) + h2) ^ ch;
+      }
+      return 'SAJU_AI_CACHE_V1_' + (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16) + '_' + signature.length;
+    }
+
+    function readAiCache(cacheKey, signature) {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.signature === signature && typeof parsed.questionAnswer === 'string') {
+          return parsed.questionAnswer;
+        }
+      } catch (err) {
+        return null;
+      }
+      return null;
+    }
+
+    function writeAiCache(cacheKey, signature, questionAnswer) {
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ signature, questionAnswer }));
+      } catch (err) {
+        // 저장소 제한 환경(시크릿 모드 등)에서는 캐싱만 생략
+      }
+    }
+
+    async function requestAiDeepReading() {
+      if (!lockedChartData) return;
+
+      const aiSection = document.getElementById('aiResultSection');
+      const loadingBox = document.getElementById('aiLoadingBox');
+      const errorBox = document.getElementById('aiErrorBox');
+      const cardsBox = document.getElementById('aiCardsContainer');
+      const btn = document.getElementById('btnStartAi');
+
+      aiSection.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      cardsBox.classList.add('hidden');
+
+      const userQuestion = document.getElementById('userQuestionInput').value.trim();
+      const cacheSignature = JSON.stringify({ chartData: lockedChartData, userQuestion });
+      const cacheKey = getAiCacheKey(cacheSignature);
+      const cachedAnswer = readAiCache(cacheKey, cacheSignature);
+
+      if (cachedAnswer !== null) {
+        document.getElementById('aiQuestionAnswer').textContent = cachedAnswer;
+        loadingBox.classList.add('hidden');
+        cardsBox.classList.remove('hidden');
+        aiSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      if (!GAS_PROXY_URL || !GAS_PROXY_URL.startsWith('http')) {
+        document.getElementById('aiErrorMessage').textContent =
+          'Google Apps Script 프록시 URL(GAS_PROXY_URL)이 아직 설정되지 않았습니다. Code.gs를 웹 앱으로 배포한 뒤, 발급된 /exec 주소를 index.html 상단의 GAS_PROXY_URL에 입력해 주세요.';
+        errorBox.classList.remove('hidden');
+        aiSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      loadingBox.classList.remove('hidden');
+      btn.disabled = true;
+      aiSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        const res = await fetch(GAS_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: cacheSignature
+        });
+
+        const data = await res.json();
+        if (!data || !data.ok || !data.reading) {
+          const baseMsg = (data && data.error) ? data.error : 'AI 응답을 해석하지 못했습니다.';
+          const detailMsg = (data && data.detail) ? ' / 상세: ' + data.detail : '';
+          throw new Error(baseMsg + detailMsg);
+        }
+
+        const r = data.reading;
+        const answerText = r.questionAnswer || '';
+        document.getElementById('aiQuestionAnswer').textContent = answerText;
+        if (answerText) {
+          writeAiCache(cacheKey, cacheSignature, answerText);
+        }
+
+        loadingBox.classList.add('hidden');
+        cardsBox.classList.remove('hidden');
+      } catch (err) {
+        loadingBox.classList.add('hidden');
+        document.getElementById('aiErrorMessage').textContent = err.message || '네트워크 오류가 발생했습니다.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function resetAiQuestion() {
+      const input = document.getElementById('userQuestionInput');
+      if (input) input.value = '';
+
+      const answerEl = document.getElementById('aiQuestionAnswer');
+      if (answerEl) answerEl.textContent = '';
+
+      document.getElementById('aiResultSection').classList.add('hidden');
+      document.getElementById('aiCardsContainer').classList.add('hidden');
+      document.getElementById('aiErrorBox').classList.add('hidden');
+      document.getElementById('aiLoadingBox').classList.add('hidden');
+
+      const qSection = document.getElementById('aiQuestionSection');
+      if (qSection) qSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (input) setTimeout(() => input.focus(), 300);
+    }
+
+    // =========================================================================
+    // 3. 유틸리티 및 초기화
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastIcon').textContent = isError ? '⚠️' : '✅';
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 3600);
+    }
+
+    window.addEventListener('DOMContentLoaded', loadLockedChartData);
+  </script>
+</body>
+</html>
